@@ -12,6 +12,7 @@ import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.buuz135.industrial.utils.ServerLoadBalancer;
 import com.buuz135.industrial.utils.apihandlers.plant.TreePlantRecollectable;
+import com.buuz135.industrial.utils.apihandlers.plant.VirtualHugeFungus;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
@@ -28,9 +29,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FungusBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.HugeFungusConfiguration;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -239,6 +242,7 @@ public class HydroponicBedTile extends IndustrialWorkingTile<HydroponicBedTile> 
      * Virtual growth mode: uses planted crop above the block, generates drops via Block.getDrops()
      * for max-age state without physically growing the crop.
      * Seeds/plantable items are filtered out since the crop is not physically harvested.
+     * Nether fungi yield a whole huge fungus instead, but only with ether, since they don't grow on their own.
      * Supports Simulation Processor for recording crop data.
      */
     private WorkAction workVirtual() {
@@ -255,6 +259,12 @@ public class HydroponicBedTile extends IndustrialWorkingTile<HydroponicBedTile> 
 
         // Check if there's a valid crop planted above
         if (state.isAir() || (!(block instanceof CropBlock) && !(block instanceof NetherWartBlock) && !(block instanceof BushBlock))) {
+            return new WorkAction(1, 0);
+        }
+
+        HugeFungusConfiguration hugeFungus = block instanceof FungusBlock fungus && this.level instanceof ServerLevel serverLevel
+                ? VirtualHugeFungus.getConfiguration(serverLevel, fungus) : null;
+        if (hugeFungus != null && this.etherBuffer.getProgress() <= 0) {
             return new WorkAction(1, 0);
         }
 
@@ -276,11 +286,11 @@ public class HydroponicBedTile extends IndustrialWorkingTile<HydroponicBedTile> 
                     .withParameter(LootContextParams.TOOL, ItemStack.EMPTY);
 
             // Get drops from the max-age state
-            List<ItemStack> drops = maxAgeState.getDrops(builder);
+            List<ItemStack> drops = hugeFungus != null ? VirtualHugeFungus.getDrops(hugeFungus, this.level.random, builder) : maxAgeState.getDrops(builder);
 
             // Determine the seed/planted item for simulation processor
-            ItemStack planted = ItemStack.EMPTY;
-            for (int i = 0; i < drops.size(); i++) {
+            ItemStack planted = hugeFungus != null ? new ItemStack(block) : ItemStack.EMPTY;
+            for (int i = 0; planted.isEmpty() && i < drops.size(); i++) {
                 ItemStack drop = drops.get(i);
                 if (!drop.isEmpty() && drop.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof BushBlock) {
                     planted = drop.copyWithCount(1);

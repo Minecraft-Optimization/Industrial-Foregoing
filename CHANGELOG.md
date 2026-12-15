@@ -1,3 +1,10 @@
+# Version 3.7.7
+
+### Changes
+* **Nether fungi in the Hydroponic Bed**: Crimson and warped fungi now yield the stems, wart blocks and shroomlights of a whole huge fungus per operation. They require ether, and the planted fungus is kept. Works with the Simulation Processor.
+
+---
+
 # Version 3.7.6
 
 ### Merged from upstream (3.6.38 - 3.6.40)
