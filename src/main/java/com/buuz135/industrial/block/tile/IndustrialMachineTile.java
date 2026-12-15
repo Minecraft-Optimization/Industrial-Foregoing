@@ -83,6 +83,7 @@ public abstract class IndustrialMachineTile<T extends IndustrialMachineTile<T>> 
     private RedstoneControlButtonComponent<RedstoneAction> redstoneButton;
     private boolean tankBundleAdded;
     private boolean updatePacketRequested;
+    private boolean redstoneStateSynced;
     private long nextUnrequestedUpdatePacket = -1;
 
     public IndustrialMachineTile(BlockWithTile basicTileBlock, BlockPos blockPos, BlockState blockState) {
@@ -193,6 +194,12 @@ public abstract class IndustrialMachineTile<T extends IndustrialMachineTile<T>> 
         var redstone = this.getRedstoneManager();
         var action = redstone.getAction();
 
+        // The cached state is only updated by neighbor changes, which don't fire for the machine's own placement
+        if (!this.redstoneStateSynced) {
+            this.redstoneStateSynced = true;
+            redstone.setLastRedstoneState(this.getEnvironmentValue(false, null).isReceivingRedstone());
+        }
+
         // Specialized impls for known actions to avoid having to call getEnvironmentValue every tick
         return switch (action) {
             case IGNORE -> true;
@@ -235,6 +242,8 @@ public abstract class IndustrialMachineTile<T extends IndustrialMachineTile<T>> 
         }
         if (tag.contains(redstoneMode)) {
             NBTManager.getInstance().readTileEntity(this, this.level.registryAccess(), tag.getCompound(redstoneMode));
+            // The copied data includes the redstone state of the source machine
+            this.redstoneStateSynced = false;
         }
         if (tag.contains(sidenessInventory)) {
             for (InventoryComponent<T> inventoryHandler : this.getMultiInventoryComponent().getInventoryHandlers()) {
@@ -260,7 +269,7 @@ public abstract class IndustrialMachineTile<T extends IndustrialMachineTile<T>> 
                     }
                 }
             }
-            this.getMultiInventoryComponent().rebuildCapability(FacingUtil.Sideness.values());
+            this.getMultiTankComponent().rebuildCapability(FacingUtil.Sideness.values());
         }
         if (tag.contains(filter)) {
             for (IFilter iFilter : this.getMultiFilterComponent().getFilters()) {
