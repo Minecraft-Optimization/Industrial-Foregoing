@@ -1,3 +1,34 @@
+# Version 3.7.6
+
+### Merged from upstream (3.6.38 - 3.6.40)
+* perf: remove unnecessary copy in DissolutionChamberRecipe#matches - Vonr
+* Improved Infinity Drill + added Apotheosis compatibility (#1668) - Quinteger
+* Fix typo in tooltip for fluid acceptance- #1658 - willis81808
+* Fix for Fluid Extractor not resetting the progress when the blocks are broken externally, closes #1665
+* Added proper support for Axolotl feeding, closes #1663
+* Called rebuildCapabilites when using the settings copier, closes #1664
+* Fixed not returning the proper side of the capability for the Infinity Backpack, closes #1672
+* perf: reduce unnecessary parsing in MaterialStoneWorkFactoryTile - Vonr
+* perf: FluidLaserBaseTile improvements - Vonr
+* perf: specialized early exits for known redstone actions - Vonr
+* Add French (fr_fr) translation - programgames
+* translation: update German translations - 13732348243521734
+* Updated PT_BR localization - PrincessStellar
+* refactor: harvesting things - Vonr
+* feat: allow nether fungi hydroponics - Vonr
+* fix: Prevent Hydroponic Bed from being replaced by Azalea roots - 13732348243521734
+* feat: better recipe viewer integration for some machines - Vonr
+* MobImprisonmentTool: Handle special entity interactions and add owner-only capture config - flutz1
+* Replaced all the toLocaleString calls to toLowerCase(ROOT), closes #1632
+* Added safety check for infinity tool interactions, closes #1623
+
+### Bug Fixes
+* **Fixed redstone control on area machines**: The redstone mode of machines based on IndustrialWorkingTile was ignored since 3.6.38.
+* **Fixed stale redstone state**: Machines now read the redstone signal when they are placed or loaded and after using the settings copier, instead of waiting for a neighbor update.
+* **Fixed settings copier not refreshing tank sides**: Tank capabilities are rebuilt after the sideness of a tank is copied.
+
+---
+
 # Version 3.7.5
 
 ### Changes
@@ -148,7 +179,6 @@ This update brings significant performance improvements to the Hydroponic Bed, r
 * Particularly noticeable in large farms with 50+ Hydroponic Beds
 
 ---
-
 # Version 3.6.37
 
 * Fixed plant gatherer getting stuck on bamboo #1398

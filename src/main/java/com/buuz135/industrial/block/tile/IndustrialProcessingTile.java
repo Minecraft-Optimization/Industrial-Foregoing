@@ -82,7 +82,7 @@ public abstract class IndustrialProcessingTile<T extends IndustrialProcessingTil
                             int maxProgress = (int) Math.floor(getMaxProgress() * (this.hasAugmentInstalled(AugmentTypes.EFFICIENCY) ? AugmentWrapper.getType(this.getInstalledAugments(AugmentTypes.EFFICIENCY).get(0), AugmentTypes.EFFICIENCY) : 1));
                             progressBar.setMaxProgress(maxProgress);
                         }).
-                        setCanIncrease(tileEntity -> getEnergyStorage().getEnergyStored() >= getTickPower() && canIncrease() && this.getRedstoneManager().getAction().canRun(tileEntity.getEnvironmentValue(false, null)) && this.getRedstoneManager().shouldWork()).
+                        setCanIncrease(tileEntity -> this.shouldWork() && getEnergyStorage().getEnergyStored() >= getTickPower() && canIncrease()).
                         setOnTickWork(() -> {
                             getEnergyStorage().extractEnergy(getTickPower(), false);
                             // Check augments every 20 ticks (1 second) instead of every tick

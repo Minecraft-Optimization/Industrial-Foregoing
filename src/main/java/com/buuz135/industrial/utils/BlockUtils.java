@@ -61,6 +61,9 @@ public class BlockUtils {
         return blocks;
     }
 
+    /**
+     * Use {@link BlockUtils#isBlockStateTag(BlockState, TagKey)} if you need the {@code BlockState} anyways
+     */
     public static boolean isBlockTag(Level world, BlockPos pos, TagKey<Block> tag) {
         return isBlockStateTag(world.getBlockState(pos), tag);
     }
@@ -69,25 +72,43 @@ public class BlockUtils {
         return state.is(tag);
     }
 
+    /**
+     * Use {@link BlockUtils#isBlockStateLog(BlockState)} if you need the {@code BlockState} anyways
+     */
     public static boolean isLog(Level world, BlockPos pos) {
-        BlockState state = world.getBlockState(pos);
+        return isBlockStateLog(world.getBlockState(pos));
+    }
+
+    public static boolean isBlockStateLog(BlockState state) {
         return state.is(BlockTags.LOGS) || state.is(Blocks.MANGROVE_ROOTS);
     }
 
+    /**
+     * Use {@link BlockUtils#isBlockStateLeaves(BlockState)} if you need the {@code BlockState} anyways
+     */
     public static boolean isLeaves(Level world, BlockPos pos) {
-        BlockState state = world.getBlockState(pos);
-        if (state.is(BlockTags.WART_BLOCKS) || state.is(BlockTags.LEAVES)) {
-            return true;
-        }
-        Block block = state.getBlock();
-        return block == Blocks.SHROOMLIGHT
-                || block == Blocks.MOSS_CARPET
-                || (block == Blocks.MANGROVE_PROPAGULE && state.getValue(MangrovePropaguleBlock.HANGING));
+        return isBlockStateLeaves(world.getBlockState(pos));
     }
 
+    public static boolean isBlockStateLeaves(BlockState state) {
+        var block = state.getBlock();
+        return block.equals(Blocks.SHROOMLIGHT)
+                || block.equals(Blocks.MOSS_CARPET)
+                || block.equals(Blocks.WEEPING_VINES)
+                || (block.equals(Blocks.MANGROVE_PROPAGULE) && state.getValue(MangrovePropaguleBlock.HANGING))
+                || state.is(BlockTags.LEAVES)
+                || state.is(BlockTags.WART_BLOCKS);
+    }
+
+    /**
+     * Use {@link BlockUtils#isBlockChorus(Block)} if you need the {@code BlockState} or {@code Block} anyways
+     */
     public static boolean isChorus(Level world, BlockPos pos) {
-        Block block = world.getBlockState(pos).getBlock();
-        return block == Blocks.CHORUS_PLANT || block == Blocks.CHORUS_FLOWER;
+        return isBlockChorus(world.getBlockState(pos).getBlock());
+    }
+
+    public static boolean isBlockChorus(Block block) {
+        return block.equals(Blocks.CHORUS_PLANT) || block.equals(Blocks.CHORUS_FLOWER);
     }
 
     public static boolean canBlockBeBroken(Level world, BlockPos pos, String uuid) {

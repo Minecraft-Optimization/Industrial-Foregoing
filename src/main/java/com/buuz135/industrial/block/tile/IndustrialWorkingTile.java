@@ -110,7 +110,7 @@ public abstract class IndustrialWorkingTile<T extends IndustrialWorkingTile<T>> 
                     }
                 })
                 .setCanReset(tileEntity -> true)
-                .setCanIncrease(tileEntity -> this.getRedstoneManager().shouldWork())
+                .setCanIncrease(IndustrialMachineTile::shouldWork)
                 .setColor(DyeColor.LIME));
     }
 
